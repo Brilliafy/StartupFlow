@@ -131,7 +131,7 @@
 <h3>Installation:</h3>
 <ol>
   <li>Ensure <strong>MixinBooter</strong> is present in your <code>mods</code> folder.</li>
-  <li>Download <code>startupflow-1.0.1.jar</code> and place it into your <code>mods</code> folder.</li>
+  <li>Download <code>startupflow-1.0.2.jar</code> and place it into your <code>mods</code> folder.</li>
   <li>Launch the game. The first boot records the cache; every launch thereafter will automatically benefit from warm boots!</li>
 </ol>
 
