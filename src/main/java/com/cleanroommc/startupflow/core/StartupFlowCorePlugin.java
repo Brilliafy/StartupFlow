@@ -37,6 +37,7 @@ public class StartupFlowCorePlugin implements IFMLLoadingPlugin {
 
     private static Class<?> scannerClass;
     private static boolean populatedFromCache;
+    private static boolean unsupportedShimLogged;
 
     public StartupFlowCorePlugin() {
         // Runs during coremod discovery, before any coremod constructor that calls
@@ -46,6 +47,10 @@ public class StartupFlowCorePlugin implements IFMLLoadingPlugin {
         }
         try {
             scannerClass = Class.forName(SCANNER_CLASS);
+            if (!ScannerBridge.isSupported(scannerClass)) {
+                logUnsupportedShimOnce();
+                return;
+            }
             populatedFromCache = FermiumScanCacheLogic.tryPopulateFromCache(scannerClass, LOGGER);
         } catch (ClassNotFoundException ignored) {
             // FermiumBooter is not installed or not on the classpath at constructor time; injectData will check
@@ -89,6 +94,11 @@ public class StartupFlowCorePlugin implements IFMLLoadingPlugin {
                 }
             }
 
+            if (!ScannerBridge.isSupported(scannerClass)) {
+                logUnsupportedShimOnce();
+                return;
+            }
+
             if (populatedFromCache) {
                 FermiumScanCacheLogic.applyCachedToggles(scannerClass, LOGGER);
                 return;
@@ -113,6 +123,13 @@ public class StartupFlowCorePlugin implements IFMLLoadingPlugin {
             if (scannerClass != null) {
                 FermiumScanCacheLogic.clearState(scannerClass);
             }
+        }
+    }
+
+    private static void logUnsupportedShimOnce() {
+        if (!unsupportedShimLogged) {
+            unsupportedShimLogged = true;
+            LOGGER.info("[FermiumScanCache] Detected FermiumBooter without internal jar scan state (e.g. Cleanroom 0.7+ native shim); jar scan caching is not needed and has been skipped.");
         }
     }
 

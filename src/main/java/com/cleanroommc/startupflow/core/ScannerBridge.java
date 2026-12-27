@@ -24,6 +24,19 @@ final class ScannerBridge {
     private final Class<?> compatInfoClass;
     private final Class<?> modInfoClass;
 
+    static boolean isSupported(Class<?> scannerClass) {
+        try {
+            scannerClass.getDeclaredField("presentMods");
+            scannerClass.getDeclaredField("mixinToggles");
+            scannerClass.getDeclaredMethod("handleCaching");
+            Class<?> infoClass = Class.forName("fermiumbooter.util.MixinConfigInfo");
+            scannerClass.getDeclaredMethod("applyMixinConfig", infoClass);
+            return true;
+        } catch (ReflectiveOperationException ignored) {
+            return false;
+        }
+    }
+
     ScannerBridge(Class<?> scannerClass) throws Exception {
         this.presentModsField = scannerClass.getDeclaredField("presentMods");
         this.presentModsField.setAccessible(true);
